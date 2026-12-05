@@ -1,0 +1,82 @@
+
+import requests
+import tkinter as tk
+from tkinter import messagebox
+
+
+class CurrencyConverter:
+    def __init__(self):
+        self.url = "https://bank.gov.ua/NBUStatService/v1/statdirectory/exchange?valcode=USD&json"
+        self.rate = self.get_rate()
+
+    def get_rate(self):
+        response = requests.get(self.url)
+        response.raise_for_status()
+        data = response.json()
+        return data[0]["rate"]
+
+    def convert(self, amount):
+        return amount / self.rate
+
+
+converter = CurrencyConverter()
+
+
+def convert_currency():
+    try:
+        amount = float(entry.get().replace(",", "."))
+
+        if amount < 0:
+            raise ValueError
+        result = converter.convert(amount)
+        result_label.config(
+            text=f"{amount:.2f} грн = {result:.2f} USD"
+        )
+
+    except ValueError:
+        messagebox.showerror("Помилка", "Введіть правильну суму!")
+    except Exception as error:
+        messagebox.showerror("Помилка", str(error))
+
+
+# Графічний інтерфейс
+root = tk.Tk()
+root.title("Конвертер валют")
+root.geometry("400x300")
+root.resizable(False, False)
+
+title = tk.Label(
+    root,
+    text="Конвертер гривні в долари",
+    font=("Arial", 16, "bold")
+)
+title.pack(pady=20)
+
+rate_label = tk.Label(
+    root,
+    text=f"Курс НБУ: 1 USD = {converter.rate:.4f} UAH",
+    font=("Arial", 11)
+)
+rate_label.pack(pady=5)
+
+entry = tk.Entry(root, font=("Arial", 14), justify="center")
+entry.pack(pady=15)
+
+entry.insert(0, "1000")
+
+button = tk.Button(
+    root,
+    text="Конвертувати",
+    font=("Arial", 12),
+    command=convert_currency
+)
+button.pack(pady=10)
+
+result_label = tk.Label(
+    root,
+    text="Результат з'явиться тут",
+    font=("Arial", 13, "bold")
+)
+result_label.pack(pady=15)
+
+root.mainloop()
